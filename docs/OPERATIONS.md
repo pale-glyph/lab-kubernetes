@@ -2,12 +2,15 @@
 
 ## Human-operated bootstrap
 
-Bootstrap is deliberately not part of CI. An authorized operator must review
-the Flux bootstrap guide, confirm the target cluster and repository access, and
-run the version-pinned Flux CLI interactively from a trusted environment. Do
+Bootstrap is deliberately not part of CI. This scaffold has no Flux source
+sync configuration and is not ready for a bootstrap command. Before bootstrap,
+review the [Flux installation guide](https://fluxcd.io/flux/installation/),
+agree on the source path and reconciliation dependencies in a PR, and confirm
+the target cluster and repository access. Only then should an authorized
+operator use the pinned Flux CLI from a trusted environment with the required
+access, review generated configuration, and perform any live bootstrap. Do
 not add bootstrap credentials, deploy keys, tokens, kubeconfigs, or generated
-install output here. The repository does not bootstrap or change a live
-cluster.
+install output here. CI never bootstraps or changes a live cluster.
 
 For a local, non-applying preview, use the pinned Flux CLI version documented
 in [validation](VALIDATION.md) and run `flux install --export`. This generates

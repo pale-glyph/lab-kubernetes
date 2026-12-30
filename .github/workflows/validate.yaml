@@ -75,8 +75,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          flux install --export \
+          flux install --export > "$RUNNER_TEMP/flux-install.yaml"
+          python - "$RUNNER_TEMP/flux-install.yaml" <<'PY' \
             | kubeconform -strict -summary -schema-location default
+          import sys
+          import yaml
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              documents = yaml.safe_load_all(source)
+              yaml.safe_dump_all(
+                  (
+                      document
+                      for document in documents
+                      if isinstance(document, dict)
+                      and document.get("kind") != "CustomResourceDefinition"
+                  ),
+                  sys.stdout,
+                  sort_keys=False,
+              )
+          PY
 
       - name: Scan repository for secrets
         run: >-

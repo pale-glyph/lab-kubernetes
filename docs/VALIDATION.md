@@ -9,7 +9,9 @@ Flux reconciliation or a deployment.
 The workflow pins Python, yamllint, PyYAML, Kustomize, kubeconform, Flux, and
 Gitleaks versions. Flux CR schemas come from a pinned CRDs-catalog commit.
 Kubeconform does not ignore missing schemas, so an unavailable or missing
-schema fails validation rather than silently skipping a custom resource.
+schema fails validation rather than silently skipping a custom resource. The
+Flux install preview's CRD definitions are excluded from kubeconform (which
+has no schema for CRD definitions); its other generated resources are checked.
 
 ## Run locally
 
@@ -24,7 +26,20 @@ for file in $(find clusters infrastructure applications -name kustomization.yaml
     kubeconform -strict -summary -schema-location default \
       -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/30883252474b5f2f5eba6a187d7bdc40da0678da/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 done
-flux install --export | kubeconform -strict -summary -schema-location default
+flux install --export > /tmp/flux-install.yaml
+python - /tmp/flux-install.yaml <<'PY' |
+  kubeconform -strict -summary -schema-location default
+import sys
+import yaml
+
+with open(sys.argv[1], encoding="utf-8") as source:
+    yaml.safe_dump_all(
+        (doc for doc in yaml.safe_load_all(source)
+         if isinstance(doc, dict) and doc.get("kind") != "CustomResourceDefinition"),
+        sys.stdout,
+        sort_keys=False,
+    )
+PY
 gitleaks dir --redact --exit-code 1 --no-banner .
 ```
 
