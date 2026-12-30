@@ -1,0 +1,4 @@
+creation_rules:
+  - path_regex: '^applications/workloads/flux-sops-test/.*\.sops\.ya?ml$'
+    kms: alias/lab/sops
+    encrypted_regex: '^(data|stringData)$'

@@ -59,6 +59,9 @@ jobs:
       - name: Reject plaintext Kubernetes Secrets
         run: python .github/scripts/check-kubernetes-secrets.py
 
+      - name: Test SOPS schema normalization
+        run: python -m unittest discover -s tests -v
+
       - name: Render and validate Kustomize trees
         shell: bash
         run: |
@@ -68,6 +71,7 @@ jobs:
             directory="${file%/*}"
             echo "Validating $directory"
             kustomize build "$directory" \
+              | python .github/scripts/check-kubernetes-secrets.py --schema-safe \
               | kubeconform -strict -summary -schema-location default -schema-location "$schema"
           done < <(find clusters infrastructure applications -name kustomization.yaml -type f | sort)
 
