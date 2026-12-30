@@ -1,0 +1,11 @@
+.DS_Store
+.env
+.env.*
+*.agekey
+*.kubeconfig
+*.pem
+.kube/
+.secrets/
+.terraform/
+*.tfstate
+*.tfstate.*
