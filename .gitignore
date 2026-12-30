@@ -9,3 +9,5 @@
 .terraform/
 *.tfstate
 *.tfstate.*
+__pycache__/
+*.py[cod]
