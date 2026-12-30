@@ -39,7 +39,7 @@ def main():
                 print(f"{path}: plaintext or unencrypted Kubernetes Secret is not allowed")
                 failed = True
         except (OSError, yaml.YAMLError) as error:
-            print(f"{path}: could not inspect YAML ({error})")
+            print(f"{path}: could not inspect YAML ({type(error).__name__})")
             failed = True
 
     return 1 if failed else 0
